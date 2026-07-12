@@ -85,15 +85,25 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
 # ---------------------------
 # Copy Linux script and run in WSL
 # ---------------------------
+$wslFailed = $false
 $linuxScript = "$PSScriptRoot/setup-dev-environment.sh"
 if (Test-Path $linuxScript) {
     Show-Progress "Copying setup-dev-environment.sh into WSL..." 3
     wsl cp "$(Resolve-Path $linuxScript)" /home/$env:USERNAME/setup-dev-environment.sh
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "${RED}Failed to copy setup-dev-environment.sh into WSL.${NC}"
+        $wslFailed = $true
+    }
 
     Write-Host "${BLUE}Running Linux setup inside WSL...${NC}"
     wsl bash /home/$env:USERNAME/setup-dev-environment.sh
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "${RED}Linux setup inside WSL failed (exit code $LASTEXITCODE).${NC}"
+        $wslFailed = $true
+    }
 } else {
     Write-Host "${RED}Error: setup-dev-environment.sh not found.${NC}"
+    $wslFailed = $true
 }
 
 # ---------------------------
@@ -113,10 +123,17 @@ foreach ($cmd in $commands) {
     }
 }
 
-Write-Host "${GREEN}====================================="
-Write-Host " Windows One-Click Setup Complete!"
-Write-Host "Log file: $logFile"
-Write-Host "=====================================${NC}"
+if ($wslFailed) {
+    Write-Host "${RED}====================================="
+    Write-Host " Setup finished with errors - WSL/Linux setup did not complete."
+    Write-Host " See log file: $logFile"
+    Write-Host "=====================================${NC}"
+} else {
+    Write-Host "${GREEN}====================================="
+    Write-Host " Windows One-Click Setup Complete!"
+    Write-Host "Log file: $logFile"
+    Write-Host "=====================================${NC}"
+}
 
 Stop-Transcript
 Pause
