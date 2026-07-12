@@ -123,101 +123,6 @@ if command -v nvm &> /dev/null || [ -d "$(brew --prefix nvm 2>/dev/null)" ]; the
     fi
 fi
 
-: <<'COMMENT'
-# ---------------------------
-# macOS Setup
-# ---------------------------
-if [[ "$OS" == "Darwin" ]]; then
-    echo -e "${YELLOW}Running macOS setup...${NC}"
-    if ! command -v brew &> /dev/null; then
-        /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-    fi
-    brew update
-
-    install_tool "Git" git "brew install git" 2
-    install_tool "Docker" docker "brew install --cask docker" 3
-    install_tool "Terraform" terraform "brew tap hashicorp/tap && brew install hashicorp/tap/terraform" 2
-    install_tool "Python3" python3 "brew install python@3.11" 2
-    install_tool "Kubectl" kubectl "brew install kubectl" 2
-    install_tool "Helm" helm "brew install helm" 2
-    install_tool "AWS CLI" aws "brew install awscli" 2
-
-    if ! command -v nvm &> /dev/null; then
-        brew install nvm
-        mkdir -p ~/.nvm
-        export NVM_DIR="$HOME/.nvm"
-        source "$(brew --prefix nvm)/nvm.sh"
-        progress_bar 5 "Installing Node.js LTS..."
-        nvm install --lts
-    fi
-
-# UPDATED PORTION
-if [[ "$OS" == "Darwin" ]]; then
-    echo -e "${YELLOW}Running macOS setup...${NC}"
-
-    # Install Homebrew if missing
-    if ! command -v brew &> /dev/null; then
-        echo -e "${YELLOW}Installing Homebrew...${NC}"
-        /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-    fi
-
-    echo -e "${YELLOW}Updating Homebrew...${NC}"
-    brew update
-
-    echo -e "${YELLOW}Installing tools from Brewfile...${NC}"
-    brew bundle --file ./Brewfile
-
-    # Setup NVM environment (if installed via Brewfile)
-    if command -v nvm &> /dev/null || [ -d "$(brew --prefix nvm 2>/dev/null)" ]; then
-        export NVM_DIR="$HOME/.nvm"
-        mkdir -p "$NVM_DIR"
-
-        if [ -s "$(brew --prefix nvm)/nvm.sh" ]; then
-            source "$(brew --prefix nvm)/nvm.sh"
-        fi
-
-        if ! command -v node &> /dev/null; then
-            progress_bar 5 "Installing Node.js LTS..."
-            nvm install --lts
-        fi
-    fi
-
-# ---------------------------
-# Linux / WSL Setup
-# ---------------------------
-elif [[ "$OS" == "Linux" ]]; then
-    echo -e "${YELLOW}Running Linux / WSL setup...${NC}"
-    sudo apt update && sudo apt upgrade -y
-
-    install_tool "Git" git "sudo apt install -y git" 2
-    install_tool "Curl" curl "sudo apt install -y curl" 1
-    install_tool "Wget" wget "sudo apt install -y wget" 1
-    install_tool "Python3" python3 "sudo apt install -y python3 python3-pip python3-venv build-essential" 2
-
-    echo -e "${BLUE}Installing Docker...${NC}"
-    progress_bar 5 "Installing Docker..."
-    curl -fsSL https://get.docker.com | sudo sh
-    sudo usermod -aG docker $USER
-    echo -e "${GREEN}Docker installed!${NC}"
-
-    install_tool "Terraform" terraform "wget https://releases.hashicorp.com/terraform/1.7.5/terraform_1.7.5_linux_amd64.zip && unzip terraform_1.7.5_linux_amd64.zip && sudo mv terraform /usr/local/bin/ && rm terraform_1.7.5_linux_amd64.zip" 2
-
-    echo -e "${BLUE}Installing Node.js LTS via NVM...${NC}"
-    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
-    export NVM_DIR="$HOME/.nvm"
-    source "$NVM_DIR/nvm.sh"
-    progress_bar 5 "Installing Node.js LTS..."
-    nvm install --lts
-
-    install_tool "Kubectl" kubectl "curl -LO \"https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl\" && chmod +x kubectl && sudo mv kubectl /usr/local/bin/" 2
-    install_tool "Helm" helm "curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash" 2
-    install_tool "AWS CLI" aws "curl \"https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip\" -o aws.zip && unzip aws.zip && sudo ./aws/install && rm -rf aws aws.zip" 2
-else
-    echo -e "${RED}Unsupported OS: $OS${NC}"
-    exit 1
-fi
-COMMENT
-
 # ---------------------------
 # Verification
 # ---------------------------
@@ -235,7 +140,7 @@ for cmd in "${commands[@]}"; do
         # Special handling for Docker
         if [[ "$cmd" == "docker" ]]; then
             echo -e "${YELLOW}Opening Docker Desktop download page...${NC}"
-            if [[ "$OS" == "darwin"* ]]; then
+            if [[ "$OS" == "Darwin" ]]; then
                 open "https://www.docker.com/products/docker-desktop"
             else
                 xdg-open "https://www.docker.com/products/docker-desktop" &>/dev/null
@@ -245,7 +150,7 @@ for cmd in "${commands[@]}"; do
         # Special handling for VSCode
         if [[ "$cmd" == "code" ]]; then
             echo -e "${YELLOW}Opening Visual Studio Code download page...${NC}"
-            if [[ "$OS" == "darwin"* ]]; then
+            if [[ "$OS" == "Darwin" ]]; then
                 open "https://code.visualstudio.com"
             else
                 xdg-open "https://code.visualstudio.com" &>/dev/null

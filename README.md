@@ -113,9 +113,7 @@ code --version
 
 - Bash script with **progress bars** and color-coded output.  
 - Installs all major dev tools (Git, Docker, Terraform, Node.js via NVM, Python3, Kubectl, Helm, AWS CLI).  
-- Logs everything to a timestamped file.  
-
-*(Use the script from the previous response with progress bar function `progress_bar()` and `install_tool()`.)*
+- Logs everything to a timestamped file.
 
 ---
 
@@ -125,9 +123,7 @@ code --version
 - PowerShell script with **progress bars** and color-coded output.  
 - Checks and installs WSL + Ubuntu, Git via winget.  
 - Copies and runs `setup-dev-environment.sh` inside WSL.  
-- Logs everything automatically.  
-
-*(Use the PowerShell script from the previous response with `Show-Progress` function.)*
+- Logs everything automatically.
 
 ---
 
