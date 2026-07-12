@@ -31,9 +31,9 @@ This repository provides a **quick setup** for anyone setting up a development e
 
 ## Tools Installed
 
-- Linux Terminal / WSL
 - Visual Studio Code
 - Git
+- GitHub CLI (`gh`)
 - Docker
 - Terraform
 - Node.js (LTS via NVM)
@@ -41,6 +41,7 @@ This repository provides a **quick setup** for anyone setting up a development e
 - Kubectl
 - Helm
 - AWS CLI
+- tldr pages
 
 ---
 
@@ -75,12 +76,25 @@ chmod +x setup-dev-environment.sh
 
 ---
 
+### 🔐 Interactive Configuration
+
+After installing tools, `setup-dev-environment.sh` walks you through the setup steps that can't be automated with fixed values, since they involve your personal identity/credentials:
+
+- **Git identity** — prompts for `user.name` / `user.email` if not already set, and configures a credential helper (`osxkeychain` on macOS, credential cache on Linux/WSL).
+- **GitHub CLI** — if `gh` isn't authenticated, offers to run `gh auth login` (browser-based device flow).
+- **AWS CLI** — if no valid credentials are found, offers to run `aws configure` (you'll need an IAM access key/secret from your AWS account).
+
+You can skip any of these prompts (`n`) and run the underlying command yourself later.
+
+---
+
 ### ✅ Verification
 
-The setup scripts automatically check:
+The macOS/Linux/WSL script automatically checks:
 
 ```bash
 git --version
+gh --version
 docker --version
 aws --version
 terraform --version
@@ -90,6 +104,12 @@ kubectl version --client
 helm --version
 code --version
 ```
+
+It also runs deeper health checks:
+- `docker run hello-world` — confirms Docker Desktop is actually running, not just installed.
+- `npm doctor` — flags npm/Node environment issues.
+
+> The Windows script (`setup-windows-oneclick.ps1`) only verifies `git`, `wsl`, and `docker` itself — full tool verification happens when it runs `setup-dev-environment.sh` inside WSL.
 
 ---
 
@@ -103,8 +123,8 @@ code --version
 ### Notes
 
 * For Windows, always use **WSL** for Linux-based commands.
-* Scripts are beginner-friendly for students changing laptops or joining new teams.
-* If a tool fails, consult the official documentation or `Required Hardware and Software.docx`.
+* Scripts are beginner-friendly for anyone setting up a new laptop or joining a new team.
+* If a tool fails, consult its official documentation.
 
 ---
 
@@ -112,7 +132,8 @@ code --version
 ## 2️⃣ `setup-dev-environment.sh` (macOS/Linux/WSL)
 
 - Bash script with **progress bars** and color-coded output.  
-- Installs all major dev tools (Git, Docker, Terraform, Node.js via NVM, Python3, Kubectl, Helm, AWS CLI).  
+- Installs all major dev tools (Git, GitHub CLI, Docker, Terraform, Node.js via NVM, Python3, Kubectl, Helm, AWS CLI).  
+- Interactively configures Git identity/credentials, GitHub CLI auth, and AWS credentials.  
 - Logs everything to a timestamped file.
 
 ---
@@ -158,8 +179,3 @@ Set-ExecutionPolicy Bypass -Scope Process
 ```
 
 > Watch **progress bars** for each tool and check the log file if anything fails.
-
----
-
-### 🙏 Acknowledgements
-[NTU SCTP - Coaching 1: Developer Tools Setup Review](https://docs.google.com/document/d/17FHtNo1hWOK3sxRcwcGphUtV4CWPtUkeYk2ZP90VAEI)

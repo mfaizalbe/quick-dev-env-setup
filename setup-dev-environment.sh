@@ -124,10 +124,60 @@ if command -v nvm &> /dev/null || [ -d "$(brew --prefix nvm 2>/dev/null)" ]; the
 fi
 
 # ---------------------------
+# Git Identity & Credential Helper
+# ---------------------------
+echo -e "${YELLOW}Checking Git identity...${NC}"
+if [ -z "$(git config --global user.name)" ]; then
+    read -rp "Git user.name is not set. Enter your name: " GIT_NAME
+    git config --global user.name "$GIT_NAME"
+fi
+if [ -z "$(git config --global user.email)" ]; then
+    read -rp "Git user.email is not set. Enter your email: " GIT_EMAIL
+    git config --global user.email "$GIT_EMAIL"
+fi
+
+if [ -z "$(git config --global credential.helper)" ]; then
+    if [[ "$OS" == "Darwin" ]]; then
+        git config --global credential.helper osxkeychain
+    else
+        git config --global credential.helper "cache --timeout=3600"
+    fi
+    echo -e "${GREEN}Git credential helper configured.${NC}"
+fi
+
+# ---------------------------
+# GitHub CLI Authentication
+# ---------------------------
+if command -v gh &> /dev/null; then
+    if ! gh auth status &> /dev/null; then
+        read -rp "GitHub CLI is not authenticated. Run 'gh auth login' now? [Y/n] " GH_LOGIN
+        if [[ ! "$GH_LOGIN" =~ ^[Nn]$ ]]; then
+            gh auth login
+        fi
+    else
+        echo -e "${GREEN}GitHub CLI is already authenticated.${NC}"
+    fi
+fi
+
+# ---------------------------
+# AWS Configuration
+# ---------------------------
+if command -v aws &> /dev/null; then
+    if ! aws sts get-caller-identity &> /dev/null; then
+        read -rp "AWS credentials are not configured. Run 'aws configure' now? [Y/n] " AWS_CONFIGURE
+        if [[ ! "$AWS_CONFIGURE" =~ ^[Nn]$ ]]; then
+            aws configure
+        fi
+    else
+        echo -e "${GREEN}AWS credentials are already configured.${NC}"
+    fi
+fi
+
+# ---------------------------
 # Verification
 # ---------------------------
 echo -e "${YELLOW}Running Verification...${NC}"
-commands=("git" "docker" "aws" "terraform" "node" "python3" "kubectl" "helm" "code")
+commands=("git" "gh" "docker" "aws" "terraform" "node" "python3" "kubectl" "helm" "code")
 
 for cmd in "${commands[@]}"; do
     echo -e "${BLUE}Checking $cmd...${NC}"
@@ -158,6 +208,22 @@ for cmd in "${commands[@]}"; do
         fi
     fi
 done
+
+# Docker health check (not just --version)
+if command -v docker &> /dev/null; then
+    echo -e "${BLUE}Verifying Docker with hello-world...${NC}"
+    if docker run --rm hello-world &> /dev/null; then
+        echo -e "${GREEN}Docker is working correctly.${NC}"
+    else
+        echo -e "${RED}❌ Docker is installed but failed to run hello-world. Is Docker Desktop running?${NC}"
+    fi
+fi
+
+# npm health check
+if command -v npm &> /dev/null; then
+    echo -e "${BLUE}Running npm doctor...${NC}"
+    npm doctor || echo -e "${RED}❌ npm doctor reported issues above.${NC}"
+fi
 
 echo -e "${GREEN}====================================="
 echo -e " Setup Complete! Log saved to $LOG_FILE"
