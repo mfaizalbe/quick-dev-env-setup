@@ -95,6 +95,22 @@ if [[ "$OS" == "Darwin" ]]; then
     echo -e "${YELLOW}Installing tools from Brewfile...${NC}"
     brew bundle --file ./Brewfile --verbose
 
+    # Install these casks individually with a pre-check: brew bundle errors on a
+    # path conflict if the app was already installed manually outside Homebrew.
+    if ! command -v docker &> /dev/null; then
+        echo -e "${YELLOW}Installing Docker Desktop...${NC}"
+        brew install --cask docker-desktop
+    else
+        echo -e "${GREEN}Docker is already installed, skipping Docker Desktop cask.${NC}"
+    fi
+
+    if ! command -v code &> /dev/null; then
+        echo -e "${YELLOW}Installing Visual Studio Code...${NC}"
+        brew install --cask visual-studio-code
+    else
+        echo -e "${GREEN}VS Code is already installed, skipping cask.${NC}"
+    fi
+
 elif [[ "$OS" == "Linux" ]]; then
     echo -e "${YELLOW}Running Linux / WSL setup...${NC}"
 

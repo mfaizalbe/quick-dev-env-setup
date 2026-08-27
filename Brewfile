@@ -17,6 +17,8 @@ brew "hashicorp/tap/terraform"
 brew "nvm"
 
 # Apps
-cask "docker-desktop"
-cask "visual-studio-code"
+# NOTE: docker-desktop and visual-studio-code are intentionally NOT listed here.
+# They're installed individually in setup-dev-environment.sh with a pre-check
+# (command -v docker / command -v code), since brew bundle errors out on a path
+# conflict if the app was already installed manually outside Homebrew.
 
