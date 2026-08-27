@@ -148,6 +148,24 @@ if command -v nvm &> /dev/null || [ -d "$(brew --prefix nvm 2>/dev/null)" ]; the
         progress_bar 5 "Installing Node.js LTS..."
         nvm install --lts
     fi
+
+    # Persist NVM loading into the user's shell rc so node/npm are on PATH in
+    # new terminals too, not just for the lifetime of this script.
+    case "$SHELL" in
+        */zsh) SHELL_RC="$HOME/.zshrc" ;;
+        */bash) SHELL_RC="$HOME/.bash_profile" ;;
+        *) SHELL_RC="" ;;
+    esac
+
+    if [ -n "$SHELL_RC" ] && ! grep -q 'NVM_DIR' "$SHELL_RC" 2>/dev/null; then
+        {
+            echo ''
+            echo '# NVM (added by quick-dev-env-setup)'
+            echo 'export NVM_DIR="$HOME/.nvm"'
+            echo '[ -s "$(brew --prefix nvm)/nvm.sh" ] && \. "$(brew --prefix nvm)/nvm.sh"'
+        } >> "$SHELL_RC"
+        echo -e "${GREEN}Added NVM loader to $SHELL_RC (restart your terminal or 'source $SHELL_RC').${NC}"
+    fi
 fi
 
 # ---------------------------
