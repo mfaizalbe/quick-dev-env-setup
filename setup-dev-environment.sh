@@ -80,13 +80,20 @@ if [[ "$OS" == "Darwin" ]]; then
     if ! command -v brew &> /dev/null; then
         echo -e "${YELLOW}Installing Homebrew...${NC}"
         /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+        # Load brew environment into the current shell (Apple Silicon vs Intel path)
+        if [ -x /opt/homebrew/bin/brew ]; then
+            eval "$(/opt/homebrew/bin/brew shellenv)"
+        elif [ -x /usr/local/bin/brew ]; then
+            eval "$(/usr/local/bin/brew shellenv)"
+        fi
     fi
 
     echo -e "${YELLOW}Updating Homebrew...${NC}"
     brew update
 
     echo -e "${YELLOW}Installing tools from Brewfile...${NC}"
-    brew bundle --file ./Brewfile
+    brew bundle --file ./Brewfile --verbose
 
 elif [[ "$OS" == "Linux" ]]; then
     echo -e "${YELLOW}Running Linux / WSL setup...${NC}"
@@ -96,15 +103,19 @@ elif [[ "$OS" == "Linux" ]]; then
         echo -e "${YELLOW}Installing Homebrew (Linux)...${NC}"
         /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
-        # Load brew environment (Linux only)
-        eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+        # Load brew environment into the current shell (multi-user vs single-user install path)
+        if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
+            eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+        elif [ -x "$HOME/.linuxbrew/bin/brew" ]; then
+            eval "$("$HOME/.linuxbrew/bin/brew" shellenv)"
+        fi
     fi
 
     echo -e "${YELLOW}Updating Homebrew...${NC}"
     brew update
 
     echo -e "${YELLOW}Installing tools from Brewfile (no cask)...${NC}"
-    brew bundle --file ./Brewfile --no-cask
+    brew bundle --file ./Brewfile --no-cask --verbose
 fi
 
 
