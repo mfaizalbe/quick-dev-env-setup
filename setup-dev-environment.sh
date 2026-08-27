@@ -210,7 +210,12 @@ for cmd in "${commands[@]}"; do
     echo -e "${BLUE}Checking $cmd...${NC}"
     if command -v $cmd &> /dev/null; then
         echo -e "${GREEN}$cmd is installed at: $(which $cmd)${NC}"
-        $cmd --version
+        # kubectl/helm dropped the --version flag in favor of a "version" subcommand
+        case "$cmd" in
+            kubectl) kubectl version --client ;;
+            helm) helm version ;;
+            *) $cmd --version ;;
+        esac
     else
         echo -e "${RED}❌ $cmd is NOT installed.${NC}"
         
